@@ -1,0 +1,181 @@
+{% extends "layout.html" %}
+
+{% block title %}Результаты Эксперимента (БД): {{ experiment.name }}{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        .section-title { margin-top: 30px; border-bottom: 2px solid #ccc; padding-bottom: 5px; margin-bottom: 15px; }
+        .metric-block { margin-bottom: 20px; }
+        .table-responsive { margin-bottom: 1.5rem; }
+        table { word-break: break-all; }
+        table td, table th { text-align: center; vertical-align: middle; }
+        pre { background-color: #f8f9fa; padding: 15px; border-radius: 5px; white-space: pre-wrap; word-break: break-all; }
+        .config-json { max-height: 300px; overflow-y: auto; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <h1>Эксперимент: {{ experiment.name }} <span class="badge bg-info">{{ experiment.type | upper }}</span></h1>
+    <p class="text-muted">ID: {{ experiment.id }} | Статус: {{ experiment.status | capitalize }} | Создан: {{ experiment.created_at.strftime('%Y-%m-%d %H:%M:%S') if experiment.created_at }}</p>
+    {% if run_details and run_details.completed_at %} {# Проверяем, что run_details существует перед доступом к его полям #}
+        <p class="text-muted">Завершен: {{ run_details.completed_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    {% endif %}
+    <hr>
+
+    {% if run_details %}
+        <div class="section-title"><h4>Основная Информация (Результаты Запуска)</h4></div>
+        <p><strong>Оптимизированная метрика:</strong> {{ run_details.metric_optimized }}</p>
+        <p><strong>Лучшее значение метрики (валидация):</strong> {{ run_details.best_metric_value | round(4) if run_details.best_metric_value is number else run_details.best_metric_value }}</p>
+        <p><strong>Путь к артефактам (файлы):</strong> <code>{{ experiment.model_artifacts_path }}</code></p>
+
+
+        <div class="section-title"><h4>Лучшие Гиперпараметры</h4></div>
+        {% if run_details.best_hyperparameters %}
+            <ul>
+            {% for key, value in run_details.best_hyperparameters.items() %}
+                <li><strong>{{ key }}:</strong> {{ value }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>Информация о гиперпараметрах отсутствует.</p>
+        {% endif %}
+
+        <!-- Метрики Обучения -->
+        <div class="section-title"><h4>Метрики на Обучающей Выборке</h4></div>
+        {% if run_details.metrics_train %}
+            <div class="row metric-block">
+                <div class="col-md-4"><strong>Accuracy:</strong> {{ run_details.metrics_train.accuracy | round(4) if run_details.metrics_train.accuracy is number else 'N/A' }}</div>
+                {% if run_details.metrics_train.f1_score_weighted is defined %}
+                <div class="col-md-4"><strong>F1 Weighted:</strong> {{ run_details.metrics_train.f1_score_weighted | round(4) if run_details.metrics_train.f1_score_weighted is number else 'N/A' }}</div>
+                {% endif %}
+                {% if run_details.metrics_train.f1_macro is defined %}
+                <div class="col-md-4"><strong>F1 Macro:</strong> {{ run_details.metrics_train.f1_macro | round(4) if run_details.metrics_train.f1_macro is number else 'N/A' }}</div>
+                {% endif %}
+            </div>
+            {% if run_details.metrics_train.classification_report_str %}
+            <h5>Classification Report (Train)</h5>
+            <pre>{{ run_details.metrics_train.classification_report_str }}</pre>
+            {% endif %}
+
+            {% if run_details.metrics_train.confusion_matrix and class_labels_train %}
+            <h5>Confusion Matrix (Train)</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                    <thead><tr><th>Actual \ Predicted</th>{% for label in class_labels_train %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row, actual_label in zip(run_details.metrics_train.confusion_matrix, class_labels_train) %}
+                        <tr><td><strong>{{ actual_label }}</strong></td>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        {% else %}
+            <p>Метрики для обучающей выборки отсутствуют.</p>
+        {% endif %}
+
+        <!-- Метрики Валидации -->
+        <div class="section-title"><h4>Метрики на Валидационной Выборке</h4></div>
+        {% if run_details.metrics_validation %}
+            <div class="row metric-block">
+                <div class="col-md-4"><strong>Accuracy:</strong> {{ run_details.metrics_validation.accuracy | round(4) if run_details.metrics_validation.accuracy is number else 'N/A' }}</div>
+                {% if run_details.metrics_validation.f1_score_weighted is defined %}
+                <div class="col-md-4"><strong>F1 Weighted:</strong> {{ run_details.metrics_validation.f1_score_weighted | round(4) if run_details.metrics_validation.f1_score_weighted is number else 'N/A' }}</div>
+                {% endif %}
+                 {% if run_details.metrics_validation.f1_macro is defined %}
+                <div class="col-md-4"><strong>F1 Macro:</strong> {{ run_details.metrics_validation.f1_macro | round(4) if run_details.metrics_validation.f1_macro is number else 'N/A' }}</div>
+                {% endif %}
+            </div>
+            {% if run_details.metrics_validation.classification_report_str %}
+            <h5>Classification Report (Validation)</h5>
+            <pre>{{ run_details.metrics_validation.classification_report_str }}</pre>
+            {% endif %}
+
+            {% if run_details.metrics_validation.confusion_matrix and class_labels_validation %}
+            <h5>Confusion Matrix (Validation)</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                    <thead><tr><th>Actual \ Predicted</th>{% for label in class_labels_validation %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row, actual_label in zip(run_details.metrics_validation.confusion_matrix, class_labels_validation) %}
+                        <tr><td><strong>{{ actual_label }}</strong></td>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        {% else %}
+            <p>Метрики для валидационной выборки отсутствуют.</p>
+        {% endif %}
+
+        <!-- Результаты Bootstrap -->
+        <div class="section-title"><h4>Результаты Bootstrap</h4></div>
+        {% if run_details.bootstrap_results %}
+            <p><strong>Всего успешных запусков:</strong> {{ run_details.bootstrap_results.total_successful_runs }} / {{ run_details.bootstrap_results.n_bootstrap_iterations_config }}</p>
+            <p><strong>Порог (%):</strong> {{ run_details.bootstrap_results.threshold_percent_config }}</p>
+            <p><strong>Alpha L1:</strong> {{ run_details.bootstrap_results.alpha_l1_used if run_details.bootstrap_results.alpha_l1_used is defined else run_details.bootstrap_results.alpha_l1_used_for_bootstrap_fits }}</p>
+
+            <h5>Частоты Предикторов (%)</h5>
+            {% if run_details.bootstrap_results.predictor_frequencies_percent or run_details.bootstrap_results.predictor_frequencies %}
+            <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>Предиктор</th><th>Частота (%)</th></tr></thead>
+                    <tbody>
+                    {% for predictor, freq in (run_details.bootstrap_results.predictor_frequencies_percent or run_details.bootstrap_results.predictor_frequencies).items() %}
+                        <tr><td>{{ predictor }}</td><td>{{ freq | round(2) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}<p>Данные о частотах предикторов отсутствуют.</p>{% endif %}
+
+            <h5>Стабильные Предикторы</h5>
+            {% if run_details.bootstrap_results.stable_predictors_details and run_details.bootstrap_results.stable_predictors_details|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead><tr><th>Предиктор</th><th>Частота (%)</th><th>Коэффициент (осн. модель)</th></tr></thead>
+                    <tbody>
+                    {% for predictor, details in run_details.bootstrap_results.stable_predictors_details.items() %}
+                        <tr>
+                            <td>{{ predictor }}</td>
+                            <td>{{ details.frequency_percent | round(2) }}</td>
+                            <td>
+                                {% if details.avg_abs_coefficient_in_main_model is defined %}
+                                    {{ details.avg_abs_coefficient_in_main_model | round(4) }}
+                                {% elif details.coefficient_in_main_model is defined %}
+                                     {{ details.coefficient_in_main_model | round(4) }}
+                                {% else %} N/A {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}<p>Стабильные предикторы не определены или детали отсутствуют.</p>{% endif %}
+        {% else %}<p>Результаты Bootstrap отсутствуют.</p>{% endif %}
+
+        <!-- Summary Финальной Модели -->
+        <div class="section-title"><h4>Summary Финальной Модели</h4></div>
+        {% if run_details.final_model_summary_html %}
+            <div class="table-responsive"> {{ run_details.final_model_summary_html | safe }} </div>
+        {% else %}<p>Summary для финальной модели отсутствует.</p>{% endif %}
+
+        <div class="section-title"><h4>Список Предикторов Финальной Модели</h4></div>
+        {% if run_details.final_model_predictors %}
+            <ul>{% for predictor in run_details.final_model_predictors %}<li>{{ predictor }}</li>{% endfor %}</ul>
+        {% else %}<p>Список предикторов отсутствует.</p>{% endif %}
+
+    {% else %}
+        <div class="alert alert-warning mt-4">Детали запуска для этого эксперимента еще не доступны или эксперимент не завершен.</div>
+    {% endif %}
+
+    <div class="section-title"><h4>Конфигурация Эксперимента</h4></div>
+    {% if experiment.config_parsed %}
+        <pre class="config-json">{{ experiment.config_parsed | tojson_utf8(indent=2) }}</pre>
+    {% elif experiment.config_json %}
+         <pre class="config-json">{{ experiment.config_json }}</pre>
+    {% else %}
+        <p>Конфигурация не найдена.</p>
+    {% endif %}
+
+{% endblock %}

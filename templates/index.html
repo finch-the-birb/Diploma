@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+
+{% block title %}Главная - Анализ Спроса{% endblock %}
+
+{% block content %}
+<div class="px-4 py-5 my-5 text-center">
+    <h1 class="display-5 fw-bold">Анализ Спроса на Кофейни</h1>
+    <div class="col-lg-6 mx-auto">
+        <p class="lead mb-4">
+            Добро пожаловать в систему анализа спроса. Вы можете сконфигурировать и запустить новый
+            эксперимент или просмотреть результаты предыдущих запусков.
+        </p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a href="{{ url_for('configure_experiment_page_html') }}" class="btn btn-primary btn-lg px-4 gap-3">Настроить Новый Эксперимент</a>
+            {# ИСПОЛЬЗУЕМ experiments_history_page для "Всех результатов из БД" #}
+            <a href="{{ url_for('experiments_history_page') }}" class="btn btn-outline-secondary btn-lg px-4">Просмотреть историю (БД)</a>
+        </div>
+    </div>
+</div>
+
+{% if experiments_list %}
+<div class="container mt-5">
+    <h2>Последние запуски (из БД):</h2>
+    <ul class="list-group mb-3">
+        {% for exp in experiments_list[:5] %} 
+        <li class="list-group-item">
+            <a href="{{ url_for('results_db_page_single', experiment_db_id=exp.id) }}">
+                {{ exp.name }} (Статус: {{ exp.status | capitalize }})
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% else %}
+<div class="container mt-4">
+    <p class="text-center"><em>Пока нет сохраненных экспериментов в базе данных.</em></p>
+</div>
+{% endif %}
+{% endblock %}

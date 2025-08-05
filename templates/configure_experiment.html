@@ -1,0 +1,230 @@
+{% extends "layout.html" %}
+
+{% block title %}Конфигурация эксперимента{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Настройка нового эксперимента</h1>
+    <p>Заполните параметры для запуска нового анализа. Значения по умолчанию загружены из системы.</p>
+
+    <form id="experimentConfigForm">
+
+        <div class="form-section">
+            <h4>Тип модели и общее</h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="model_type_to_run" class="form-label">Выберите тип модели:</label>
+                    <select class="form-select" id="model_type_to_run" name="model_type_to_run">
+                        <option value="clogit" selected>CLogit (Conditional Logit)</option>
+                        <option value="mnlogit">MNLogit (Multinomial Logit)</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="experiment_name_prefix" class="form-label">Префикс имени эксперимента:</label>
+                    <input type="text" class="form-control" id="experiment_name_prefix" name="experiment_name_prefix" value="{{ default_config.experiment_name_prefix }}">
+                    <div class="form-text">Финальное имя будет сгенерировано с добавлением уникального идентификатора/даты.</div>
+                </div>
+            </div>
+        </div>
+                
+        <div class="form-section">
+            <h4>Feature Engineering</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="USE_LOG_TRANSFORM_FOR_POPBAGG" name="USE_LOG_TRANSFORM_FOR_POPBAGG" {% if default_config.USE_LOG_TRANSFORM_FOR_POPBAGG %}checked{% endif %}>
+                        <label class="form-check-label" for="USE_LOG_TRANSFORM_FOR_POPBAGG">Использовать логарифм для PopAgg</label>
+                    </div>
+                    <div class="mb-3">
+                        <label for="LOG_ADDITION_CONSTANT_FOR_POPBAGG" class="form-label">Константа для логарифма PopAgg:</label>
+                        <input type="number" step="0.1" class="form-control" id="LOG_ADDITION_CONSTANT_FOR_POPBAGG" name="LOG_ADDITION_CONSTANT_FOR_POPBAGG" value="{{ default_config.LOG_ADDITION_CONSTANT_FOR_POPBAGG }}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="INCLUDE_QUEUES_IN_POPAGG" name="INCLUDE_QUEUES_IN_POPAGG" {% if default_config.INCLUDE_QUEUES_IN_POPAGG %}checked{% endif %}>
+                        <label class="form-check-label" for="INCLUDE_QUEUES_IN_POPAGG">Включать очереди в PopAgg (иначе будут отдельным признаком QueueLevel)</label>
+                    </div>
+                     <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="INCLUDE_PRICE_INDEX_CLOGIT" name="INCLUDE_PRICE_INDEX_CLOGIT" {% if default_config.INCLUDE_PRICE_INDEX_CLOGIT %}checked{% endif %}>
+                        <label class="form-check-label" for="INCLUDE_PRICE_INDEX_CLOGIT">Включать ценовой индекс для CLogit</label>
+                    </div>
+                     <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="INCLUDE_PRICE_INDEX_MNL" name="INCLUDE_PRICE_INDEX_MNL" {% if default_config.INCLUDE_PRICE_INDEX_MNL %}checked{% endif %}>
+                        <label class="form-check-label" for="INCLUDE_PRICE_INDEX_MNL">Включать ценовой индекс для MNLogit</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h4>Параметры Grid Search и PCA</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>CLogit</h5>
+                    <label for="pca_variance_grid_clogit_str" class="form-label">Сетка PCA Variance (по магазинам):</label>
+                    <input type="text" class="form-control grid-input mb-2" id="pca_variance_grid_clogit_str" name="pca_variance_grid_clogit_str" value="{{ default_config.pca_variance_grid_clogit_str }}">
+                    
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" role="switch" id="PCA_FOR_DEMOGRAPHICS_CLOGIT" name="PCA_FOR_DEMOGRAPHICS_CLOGIT" {% if default_config.PCA_FOR_DEMOGRAPHICS_CLOGIT %}checked{% endif %}>
+                        <label class="form-check-label" for="PCA_FOR_DEMOGRAPHICS_CLOGIT">Применять PCA к демографии</label>
+                    </div>
+                    <label for="target_variance_demo_pca_clogit_grid_str" class="form-label">Сетка PCA Variance (для демографии):</label>
+                    <input type="text" class="form-control grid-input mb-2" id="target_variance_demo_pca_clogit_grid_str" name="target_variance_demo_pca_clogit_grid_str" value="{{ default_config.target_variance_demo_pca_clogit_grid_str }}">
+                    
+                    <label for="alpha_l1_grid_clogit_str" class="form-label">Сетка Alpha L1:</label>
+                    <input type="text" class="form-control grid-input mb-2" id="alpha_l1_grid_clogit_str" name="alpha_l1_grid_clogit_str" value="{{ default_config.alpha_l1_grid_clogit_str }}">
+                    
+                    <label for="metric_to_optimize_clogit" class="form-label">Метрика для оптимизации:</label>
+                    <select class="form-select mb-2" id="metric_to_optimize_clogit" name="metric_to_optimize_clogit">
+                        {% for metric in available_metrics %}
+                        <option value="{{ metric }}" {% if metric == default_config.metric_to_optimize_clogit %}selected{% endif %}>{{ metric }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <h5>MNLogit</h5>
+                    <label for="pca_variance_grid_mnlogit_str" class="form-label">Сетка PCA Variance (для Общего PCA):</label>
+                    <input type="text" class="form-control grid-input mb-2" id="pca_variance_grid_mnlogit_str" name="pca_variance_grid_mnlogit_str" value="{{ default_config.pca_variance_grid_mnlogit_str }}">
+                    
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" role="switch" id="PCA_FOR_DEMOGRAPHICS_MNL" name="PCA_FOR_DEMOGRAPHICS_MNL" {% if default_config.PCA_FOR_DEMOGRAPHICS_MNL %}checked{% endif %}>
+                        <label class="form-check-label" for="PCA_FOR_DEMOGRAPHICS_MNL">Применять PCA к демографии</label>
+                    </div>
+                    <label for="target_variance_demo_pca_mnlogit_grid_str" class="form-label">Сетка PCA Variance (для демографии):</label>
+                    <input type="text" class="form-control grid-input mb-2" id="target_variance_demo_pca_mnlogit_grid_str" name="target_variance_demo_pca_mnlogit_grid_str" value="{{ default_config.target_variance_demo_pca_mnlogit_grid_str }}">
+                    <label for="alpha_l1_grid_mnlogit_str" class="form-label">Сетка Alpha L1:</label>
+                    <input type="text" class="form-control grid-input mb-2" id="alpha_l1_grid_mnlogit_str" name="alpha_l1_grid_mnlogit_str" value="{{ default_config.alpha_l1_grid_mnlogit_str }}">
+                    
+                    <label for="metric_to_optimize_mnlogit" class="form-label">Метрика для оптимизации:</label>
+                    <select class="form-select mb-2" id="metric_to_optimize_mnlogit" name="metric_to_optimize_mnlogit">
+                        {% for metric in available_metrics %}
+                        <option value="{{ metric }}" {% if metric == default_config.metric_to_optimize_mnlogit %}selected{% endif %}>{{ metric }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h4>Параметры Bootstrap</h4>
+             <div class="row">
+                <div class="col-md-6">
+                    <h5>CLogit</h5>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="run_bootstrap_clogit" name="run_bootstrap_clogit" {% if default_config.run_bootstrap_clogit %}checked{% endif %}>
+                        <label class="form-check-label" for="run_bootstrap_clogit">Запускать Bootstrap для CLogit</label>
+                    </div>
+                    <label for="n_bootstrap_iterations_clogit" class="form-label">Кол-во итераций:</label>
+                    <input type="number" class="form-control mb-2" id="n_bootstrap_iterations_clogit" name="n_bootstrap_iterations_clogit" value="{{ default_config.n_bootstrap_iterations_clogit }}">
+                    <label for="bootstrap_threshold_clogit" class="form-label">Порог стабильности (%):</label>
+                    <input type="number" class="form-control mb-2" id="bootstrap_threshold_clogit" name="bootstrap_threshold_clogit" value="{{ default_config.bootstrap_threshold_clogit }}">
+                </div>
+                 <div class="col-md-6">
+                    <h5>MNLogit</h5>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="run_bootstrap_mnlogit" name="run_bootstrap_mnlogit" {% if default_config.run_bootstrap_mnlogit %}checked{% endif %}>
+                        <label class="form-check-label" for="run_bootstrap_mnlogit">Запускать Bootstrap для MNLogit</label>
+                    </div>
+                    <label for="n_bootstrap_iterations_mnlogit" class="form-label">Кол-во итераций:</label>
+                    <input type="number" class="form-control mb-2" id="n_bootstrap_iterations_mnlogit" name="n_bootstrap_iterations_mnlogit" value="{{ default_config.n_bootstrap_iterations_mnlogit }}">
+                    <label for="bootstrap_threshold_mnlogit" class="form-label">Порог стабильности (%):</label>
+                    <input type="number" class="form-control mb-2" id="bootstrap_threshold_mnlogit" name="bootstrap_threshold_mnlogit" value="{{ default_config.bootstrap_threshold_mnlogit }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h4>Специфичные параметры моделей</h4>
+             <div class="row">
+                <div class="col-md-6">
+                    <h5>CLogit</h5>
+                     <label for="BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME" class="form-label">Базовая кофейня для CLogit:</label>
+                    <select class="form-select mb-2" id="BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME" name="BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME">
+                        {% for shop_name in available_shops %}
+                        <option value="{{ shop_name }}" {% if shop_name == default_config.BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME %}selected{% endif %}>{{ shop_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                 <div class="col-md-6">
+                    <h5>MNLogit</h5>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="enable_feature_selection_mnlogit" name="enable_feature_selection_mnlogit" {% if default_config.enable_feature_selection_mnlogit %}checked{% endif %}>
+                        <label class="form-check-label" for="enable_feature_selection_mnlogit">Включить отбор признаков по p-value</label>
+                    </div>
+                    <label for="p_value_threshold_mnlogit" class="form-label">Порог p-value для отбора:</label>
+                    <input type="number" step="0.01" class="form-control mb-2" id="p_value_threshold_mnlogit" name="p_value_threshold_mnlogit" value="{{ default_config.p_value_threshold_mnlogit }}">
+                    <label for="PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME" class="form-label">Предпочтительная базовая категория:</label>
+                    <select class="form-select mb-2" id="PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME" name="PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME">
+                        {% for shop_name in available_shops %}
+                        <option value="{{ shop_name }}" {% if shop_name == default_config.PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME %}selected{% endif %}>{{ shop_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="my-4">
+            <button type="button" class="btn btn-success btn-lg" onclick="runConfiguredAnalysis()">Запустить Анализ</button>
+        </div>
+    </form>
+
+    <div id="runStatus" class="mt-3"></div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function runConfiguredAnalysis() {
+        const form = document.getElementById('experimentConfigForm');
+        const formData = new FormData(form);
+        const configPayload = {};
+
+        for (let [key, value] of formData.entries()) {
+            const inputElement = form.elements[key];
+            if (inputElement.type === 'checkbox') {
+                configPayload[key] = inputElement.checked;
+            } else if (inputElement.type === 'number') {
+                configPayload[key] = parseFloat(value) || 0; 
+                 if (key.includes("iterations") || key.includes("threshold")){ 
+                    configPayload[key] = parseInt(value) || 0;
+                 }
+            } else {
+                configPayload[key] = value;
+            }
+        }
+        
+        const prefix = configPayload['experiment_name_prefix'] || 'Exp';
+        const timestamp = new Date().toISOString().replace(/[-:.]/g, "").slice(0, -4); 
+        configPayload['experiment_name'] = `${prefix}_${timestamp}`; 
+        delete configPayload['experiment_name_prefix']; 
+
+        const runStatusDiv = document.getElementById('runStatus');
+        runStatusDiv.innerHTML = '<div class="alert alert-info">Запуск анализа... Пожалуйста, подождите.</div>';
+
+        try {
+            const response = await fetch("{{ url_for('run_new_analysis_with_config_api') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    "type": configPayload.model_type_to_run,
+                    "config": configPayload
+                }) 
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.id) {
+                runStatusDiv.innerHTML = `<div class="alert alert-success">Анализ успешно запущен! Имя: ${result.name}, ID: ${result.id}. <a href="/results_db/${result.id}" class="alert-link">Посмотреть результат этого эксперимента (ID: ${result.id}).</a></div>`;
+            } else {
+                let errorMsg = `Ошибка (${response.status}): ${result.detail || 'Неизвестная ошибка сервера'}`;
+                runStatusDiv.innerHTML = `<div class="alert alert-danger">${errorMsg}</div>`;
+            }
+        } catch (error) {
+            console.error('Ошибка при отправке запроса:', error);
+            runStatusDiv.innerHTML = `<div class="alert alert-danger">Ошибка сети или сервера при запуске анализа. Подробности в консоли.</div>`;
+        }
+    }
+</script>
+{% endblock %}

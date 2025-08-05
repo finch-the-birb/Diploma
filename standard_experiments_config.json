@@ -1,0 +1,130 @@
+[
+  {
+    "type": "clogit",
+    "specific_params": {
+      "experiment_name": "H1_PopAgg_Isolated_CLogit_SetB_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": false,
+      "INCLUDE_QUEUES_SEPARATELY": true,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": ["Adron_или_Не_посещал"],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе",
+      "run_bootstrap_clogit": true
+    }
+  },
+  {
+    "type": "mnlogit",
+    "specific_params": {
+      "experiment_name": "H1_PopAgg_Isolated_MNLogit_SetB_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": false,
+      "INCLUDE_QUEUES_SEPARATELY": true,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": ["Adron_или_Не_посещал"],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе",
+      "run_bootstrap_mnlogit": true
+    }
+  },
+  {
+    "type": "clogit",
+    "specific_params": {
+      "experiment_name": "H2_PopAgg_ThirdPlace_CLogit_SetA_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": false,
+      "INCLUDE_QUEUES_SEPARATELY": true,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": ["Adron_или_Не_посещал", "Даблби"],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе",
+      "run_bootstrap_clogit": true
+    }
+  },
+  {
+    "type": "clogit",
+    "specific_params": {
+      "experiment_name": "H3_QueueLevel_Isolated_CLogit_SetB_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": false,
+      "INCLUDE_QUEUES_SEPARATELY": true,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": ["Adron_или_Не_посещал"],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе",
+      "run_bootstrap_clogit": true
+    }
+  },
+  {
+    "type": "mnlogit",
+    "specific_params": {
+      "experiment_name": "H3_QueueLevel_Isolated_MNLogit_SetB_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": false,
+      "INCLUDE_QUEUES_SEPARATELY": true,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": ["Adron_или_Не_посещал"],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе",
+      "run_bootstrap_mnlogit": true
+    }
+  },
+  {
+    "type": "clogit",
+    "specific_params": {
+      "experiment_name": "H3_QueueInPopAgg_CLogit_SetB_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": true,
+      "INCLUDE_QUEUES_SEPARATELY": false,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": ["Adron_или_Не_посещал"],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе"
+    }
+  },
+  {
+    "type": "mnlogit",
+    "specific_params": {
+      "experiment_name": "H3_QueueInPopAgg_MNLogit_SetB_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": true,
+      "INCLUDE_QUEUES_SEPARATELY": false,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": ["Adron_или_Не_посещал"],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе"
+    }
+  },  
+  {
+    "type": "clogit",
+    "specific_params": {
+      "experiment_name": "ALLCATS_QueueSeparate_CLogit_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": false,
+      "INCLUDE_QUEUES_SEPARATELY": true,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": [],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе",
+      "run_bootstrap_clogit": true
+    }
+  },
+  {
+    "type": "mnlogit",
+    "specific_params": {
+      "experiment_name": "ALLCATS_QueueSeparate_MNLogit_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": false,
+      "INCLUDE_QUEUES_SEPARATELY": true,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": [],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе",
+      "run_bootstrap_mnlogit": true
+    }
+  },
+  {
+    "type": "clogit",
+    "specific_params": {
+      "experiment_name": "ALLCATS_QueueInPopAgg_CLogit_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": true,
+      "INCLUDE_QUEUES_SEPARATELY": false,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": [],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе"
+    }
+  },
+  {
+    "type": "mnlogit",
+    "specific_params": {
+      "experiment_name": "ALLCATS_QueueInPopAgg_MNLogit_StdCfg",
+      "INCLUDE_QUEUES_IN_POPAGG": true,
+      "INCLUDE_QUEUES_SEPARATELY": false,
+      "TARGETS_TO_EXCLUDE_AFTER_MERGE_AND_FILTERING": [],
+      "BASE_SHOP_FOR_CLOGIT_DISPLAY_NAME": "Кофейня в переходе",
+      "PREFERRED_BASE_CATEGORY_MNL_DISPLAY_NAME": "Кофейня в переходе"
+    }
+  }
+]
